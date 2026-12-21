@@ -1,0 +1,11 @@
+# How `sea check`, `sea build` and `sea dev` judge the application.
+# Every report is an error unless a level below lowers it; Ocean's README
+# lists the codes.
+
+[build]
+warnings = "deny"            # deny | warn | allow
+
+# `sea dev` builds with this profile: a warning is shown and the
+# application still runs. `sea build` for production does not use it.
+[profile.dev]
+warnings = "warn"
