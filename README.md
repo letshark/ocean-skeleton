@@ -17,8 +17,13 @@ Or with Docker only:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work \
-  registry.letshark.com/ocean:0.1-build composer create-project letshark/ocean-skeleton my-app
+  ghcr.io/letshark/ocean:0.1.1-build composer create-project letshark/ocean-skeleton my-app
 ```
+
+Ocean's images on `ghcr.io/letshark/ocean` and its packages on Packagist
+are public: neither needs a login. The version of `letshark/ocean` that
+`composer.lock` records must be the one the `Dockerfile` names in
+`OCEAN_VERSION`.
 
 ## Run it while you work
 
@@ -27,9 +32,12 @@ change. In Ocean's build image, from the application's root:
 
 ```sh
 docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/app" -p 8080:8080 \
-  registry.letshark.com/ocean:0.1-build sea dev -- --listen=0.0.0.0:8080
+  ghcr.io/letshark/ocean:0.1.1-build sea dev -- --listen=0.0.0.0:8080
 curl localhost:8080/hello/Ocean
 ```
+
+The image's version is the application's `OCEAN_VERSION`: `sea` builds
+only with its own version of `letshark/ocean`.
 
 Under Docker Desktop, with the application on a Windows or macOS
 directory, add `--poll` after `sea dev`: such a mount does not report
@@ -80,8 +88,30 @@ flight finish. Arguments after the image name replace
 docker run ... my-app --artifact=/app/build --workers=4
 ```
 
-`docker build --build-arg OCEAN_RUNTIME=registry.letshark.com/ocean:0.1-slim`
+`docker build --build-arg OCEAN_RUNTIME=ghcr.io/letshark/ocean:0.1.1-slim`
 builds on Debian slim instead, with a shell.
+
+Ocean's images carry labels naming Ocean's repository, version,
+revision and licence. The `Dockerfile` sets the four
+`org.opencontainers.image.*` labels to empty at its end, so the
+application's image does not claim them; fill them in with the
+application's own.
+
+## Upgrade Ocean
+
+The version is in two places, and they change together: `letshark/ocean`
+in `composer.lock`, and `OCEAN_VERSION` in the `Dockerfile`. With only
+one changed, `sea build` refuses and says which version to install. For
+a new version, here 0.1.2:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" \
+  ghcr.io/letshark/ocean:0.1.2-build composer update letshark/ocean:0.1.2
+```
+
+Then set `ARG OCEAN_VERSION=0.1.2` in the `Dockerfile`, and use the
+`0.1.2-build` image for `sea dev`. Ocean's `CHANGELOG.md` lists what each
+version changes.
 
 ## License
 
