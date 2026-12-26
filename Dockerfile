@@ -8,13 +8,16 @@
 #
 # With a shell in the image (Debian slim):
 #
-#   docker build --build-arg OCEAN_RUNTIME=registry.letshark.com/ocean:0.1-slim -t my-app .
+#   docker build --build-arg OCEAN_RUNTIME=ghcr.io/letshark/ocean:0.1.1-slim -t my-app .
 #
-# Pin the two images by digest once you deploy (IMAGE:TAG@sha256:...), so
-# a rebuilt tag cannot change your build.
+# OCEAN_VERSION must be the version of letshark/ocean in composer.lock:
+# sea build refuses any other. Upgrade the two together (see README.md).
+# A full version's tags never move; to pin the images' bytes as well, pass
+# IMAGE:TAG@sha256:... as OCEAN_BUILD and OCEAN_RUNTIME.
 
-ARG OCEAN_BUILD=registry.letshark.com/ocean:0.1-build
-ARG OCEAN_RUNTIME=registry.letshark.com/ocean:0.1
+ARG OCEAN_VERSION=0.1.1
+ARG OCEAN_BUILD=ghcr.io/letshark/ocean:${OCEAN_VERSION}-build
+ARG OCEAN_RUNTIME=ghcr.io/letshark/ocean:${OCEAN_VERSION}
 
 FROM ${OCEAN_BUILD} AS build
 # The dependencies first, so a change to src/ alone reuses this layer.
@@ -30,3 +33,10 @@ FROM ${OCEAN_RUNTIME}
 COPY --from=build /app/vendor /app/vendor
 COPY --from=build /app/src /app/src
 COPY --from=build /app/build /app/build
+# Ocean's images are labelled with Ocean's repository, version, revision
+# and licence, and an image built on them inherits the labels. Fill these
+# in with the application's own.
+LABEL org.opencontainers.image.source="" \
+      org.opencontainers.image.version="" \
+      org.opencontainers.image.revision="" \
+      org.opencontainers.image.licenses=""
