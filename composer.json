@@ -3,7 +3,7 @@
     "description": "A new Ocean application.",
     "type": "project",
     "license": "MIT",
-    "homepage": "https://github.com/Letshark/ocean-skeleton",
+    "homepage": "https://github.com/letshark/ocean-skeleton",
     "require": {
         "php": "^8.5.12",
         "letshark/ocean": "^0.1"

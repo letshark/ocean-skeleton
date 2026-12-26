@@ -1,6 +1,6 @@
 # Ocean application
 
-A new application on [Ocean](https://github.com/Letshark/ocean), a PHP
+A new application on [Ocean](https://github.com/letshark/ocean), a PHP
 framework driven by a Rust runtime. The build checks the code as
 strictly as a compiler: an application with a type error, an unhandled
 error case or an unbound dependency does not build.
@@ -28,11 +28,18 @@ are public: neither needs a login. The version of `letshark/ocean` that
 ## Run it while you work
 
 `sea dev` builds the application, serves it, and builds again on every
-change. In Ocean's build image, from the application's root:
+change. It runs in Ocean's build image, so neither PHP nor `sea` needs
+to be installed. From the application's root:
 
 ```sh
 docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/app" -p 8080:8080 \
   ghcr.io/letshark/ocean:0.1.1-build sea dev -- --listen=0.0.0.0:8080
+```
+
+It stays in the foreground, and Ctrl+C stops it. From a second
+terminal:
+
+```sh
 curl localhost:8080/hello/Ocean
 ```
 
@@ -85,11 +92,15 @@ flight finish. Arguments after the image name replace
 `--artifact=/app/build`, so repeat it with them:
 
 ```sh
-docker run ... my-app --artifact=/app/build --workers=4
+docker run --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 8080:8080 \
+  my-app --artifact=/app/build --workers=4
 ```
 
-`docker build --build-arg OCEAN_RUNTIME=ghcr.io/letshark/ocean:0.1.1-slim`
-builds on Debian slim instead, with a shell.
+To build on Debian slim instead, with a shell in the image:
+
+```sh
+docker build --build-arg OCEAN_RUNTIME=ghcr.io/letshark/ocean:0.1.1-slim -t my-app .
+```
 
 Ocean's images carry labels naming Ocean's repository, version,
 revision and licence. The `Dockerfile` sets the four
